@@ -33,7 +33,7 @@ und was bei getrennten Stichproben hilft. Nichts davon ist wissenschaftlich neu:
 1. **Von Hand** (neun Container, Zollhalt; acht Container, Vorlauf): IRLS-Pfad, Newton-Pfad mit numerisch abgeleiteter Hesse-Matrix, Grenzwert (geschlossene Form beim 0/1-Merkmal), Wald und Likelihood-Quotient, Gerade gegen Logit; der erste Schritt zusätzlich in Brüchen.
 2. **Trennung** (sechs Punkte, acht Punkte, Skalierung 0,5 bis 2): Pfad bis 200 Schritte, drei Abbruchregeln (Deviance-Regel |ΔD| / (|D| + 0,1) < 1e-8, feste Schrittzahl, Koeffizientenänderung < 1e-8), Wald z und Likelihood-Quotient je Schritt, Rezessions-LP.
 3. **Häufigkeit** (vorgerechnet, Zähleinheit die Stichprobe): Anteil getrennter Stichproben je n und Streuung; dazu eine frisch gezogene Stichprobe mit ihrer Nullzelle.
-4. **Was hilft** (vorgerechnet, je n bis zu 150 getrennte Stichproben): ML mit einer Regel, die Wahrscheinlichkeiten bei |η| ≤ 30 kappt, nach der Deviance-Regel abbricht und höchstens 25 Schritte rechnet (**aus dem Gedächtnis nachgebaut, nicht gegen eine bestimmte Software geprüft**), ML mit 25 stabilen Schritten,
+4. **Was hilft** (vorgerechnet, je n bis zu 150 getrennte Stichproben): ML mit einer Regel, die Wahrscheinlichkeiten bei |η| ≤ 30 kappt (eine Wahl dieses Nachbaus), nach der Deviance-Regel abbricht und höchstens 25 Schritte rechnet (Abbruchschranke 1e-8 und 25 Schritte sind die in der Dokumentation zu `glm.control` genannten Voreinstellungen von R; **gegen keine Software geprüft**), ML mit 25 stabilen Schritten,
    Firth (Newton mit Halbierung auf ℓ + ½ log|X'WX|; Start β = 0, die größte Schrittkomponente wird auf höchstens 5 zurückgeschnitten, je Schritt höchstens 40 Halbierungen, Abbruch bei größter Schrittänderung unter 1e-9, höchstens 300 Schritte),
    Ridge mit zwei festen Stärken (λ = 0,1 und 1; alle Spalten außer dem Achsenabschnitt mit Mittel und Standardabweichung der Stichprobe, Nenner n, standardisiert; die Log-Likelihood geht als Summe ein, nicht als Mittel; der Achsenabschnitt bleibt unbestraft; die Koeffizienten stehen auf der Skala der Originalspalten),
    Streichen der Spalte mit dem größten |β| beim Abbruch der Regel mit Kappung (genau eine Spalte; Export, Umschlag und Leer zählen einzeln). **Mehrverlust** = mittlerer Log-Verlust gegen die wahre Wahrscheinlichkeit auf 100 000 Testcontainern (nur Merkmale)
@@ -96,14 +96,14 @@ bei Zollhalt 1 in 11, bei Leer in 6, bei Export in 1, bei Import und Wochenende 
 
 | Verfahren | n = 60: Median | n = 60: besser als Firth in | n = 100: Median | n = 100: besser als Firth in |
 |---|---|---|---|---|
-| ML, Abbruchregel (Kappung, aus dem Gedächtnis nachgebaut) | 0,711 | 0 von 150 | 0,184 | 0 von 150 |
+| ML, Abbruchregel (mit Kappung, Nachbau) | 0,711 | 0 von 150 | 0,184 | 0 von 150 |
 | ML, 25 stabile Schritte | 0,982 | 0 von 150 | 0,241 | 0 von 150 |
 | Firth | 0,074 | – | 0,055 | – |
 | Ridge λ = 0,1 (Spalten standardisiert) | 0,105 | 18 von 150 | 0,067 | 6 von 150 |
 | Ridge λ = 1 (Spalten standardisiert) | 0,092 | 19 von 150 | 0,071 | 15 von 150 |
 | Streichen der Spalte mit dem größten \|β\| | 0,170 | 4 von 150 | 0,110 | 9 von 150 |
 
-Gezogen wurden 200 Stichproben (n = 60; 150 getrennt, 75,0 %) und 306 (n = 100; 150 getrennt, 49,0 %). Der Mittelwert des Mehrverlusts ist bei ML von Ausreißern bestimmt (n = 60: 7,4e+08 bei der Abbruchregel, 2,40 bei 25 Schritten, gegen Median 0,711 und 0,982): die Mediane der ML-Zeilen sind wegen des schweren Rands keine auf drei Stellen gesicherten Werte (150 getrennte Stichproben je Zelle); gesichert ist die Ordnung, ML ist in keiner der 150 Stichproben besser als Firth. Ein getrennter Koeffizient kann die Vorhersage für ganze Arten
+Gezogen wurden 200 Stichproben (n = 60; 150 getrennt, 75,0 %) und 306 (n = 100; 150 getrennt, 49,0 %). Der Mittelwert des Mehrverlusts ist bei ML von Ausreißern bestimmt (n = 60: 7,4e+08 bei der Abbruchregel, 2,40 bei 25 Schritten, gegen Median 0,711 und 0,982): die seltenen sehr großen Werte treffen den Mittelwert, kaum den Median. Die Mediane der ML-Zeilen sind trotzdem keine auf drei Stellen gesicherten Werte: die Einzelwerte streuen zwischen den Stichproben breit (vor allem n = 60), und je Zelle sind es 150 Stichproben; gesichert ist die Ordnung, ML ist in keiner der 150 Stichproben besser als Firth. Ein getrennter Koeffizient kann die Vorhersage für ganze Arten
 verderben. **Bezug ohne Trennung** (150 nicht getrennte Stichproben, n = 100): Mehrverlust im Median ML 0,062, Firth 0,057; Firth besser als ML in 107 von 150. **Grenze der Logit-Form: 0,024**; keine Methode erreicht sie, Ridge hängt an der Stärke (nur zwei feste Werte
 gemessen), „Streichen“ ist nur als Streichen der Spalte mit dem größten |β| beim Abbruch gemessen (nicht jede denkbare Streichregel).
 **Beispiel** (n = 100, erste getrennte Stichprobe ab Zufalls-Seed 1, in der App einstellbar): Umschlag 20 Container, kein Standgeld; Koeffizient der Spalte Umschlag −19,65 bei der Abbruchregel (−26,65 bei 25 Schritten), Firth −3,95, Ridge λ = 0,1 −5,50, λ = 1 −2,67, Wald z = −0,01 (p = 0,995; bei den Koeffizienten der Regel mit Kappung, die nach 18 Schritten über die Deviance-Regel abbricht),
@@ -149,10 +149,11 @@ Eine frühere Messung (Ausgabe `out_rn_v16_logit_separation.txt`, anderer Genera
 ## Quellen (so zitiert, wie sie gelesen sind)
 
 - Hastie, Tibshirani, Friedman: *The Elements of Statistical Learning*, Abschn. 4.4.1 (IRLS als Newton-Schritt, gewichtete kleinste Quadrate auf der Arbeitsantwort; Konvergenz nicht garantiert, Schrittweitenhalbierung hilft). Wortlaut gelesen.
-- Kosmidis und Firth: Jeffreys-prior penalty, finiteness and shrinkage in binomial-response GLMs (arXiv 1812.01938, Fassung 3), Abschn. 1: Begriffe vollständig, quasi-vollständig, überlappend; Wiedergabe von Albert und Anderson 1984 (Original nicht gelesen); Jeffreys-Strafe nach Firth 1993 (nur über diese Quelle),
+- Kosmidis und Firth: Jeffreys-prior penalty, finiteness and shrinkage in binomial-response GLMs (arXiv 1812.01938, Fassung 3), Abschn. 1: Begriffe vollständig, quasi-vollständig, überlappend; Albert und Anderson 1984 zitiert nach dieser Arbeit; Jeffreys-Strafe nach Firth 1993 (zitiert nach dieser Arbeit),
   Endlichkeit der gestraften Schätzer. Wortlaut gelesen.
-- Sur und Candès: A modern maximum-likelihood theory for high-dimensional logistic regression (arXiv 1803.06964, PNAS 2019): die Faustregel n ≥ 5p reicht für die klassische Standardfehlerformel nicht. Candès und Sur: The phase transition for the existence of the MLE in high-dimensional logistic regression (arXiv 1804.09753, 2020):
-  Schwelle p/n = 1/2 für Merkmale ohne Zusammenhang mit dem Ausgang; die Cover-Formel (Cover 1965, nicht gelesen) ist hier für kleine Fälle durch Aufzählung nachgerechnet, nicht allgemein bewiesen. Wortlaut gelesen.
+- Sur und Candès: A modern maximum-likelihood theory for high-dimensional logistic regression (arXiv 1803.06964, PNAS 2019; gelesen: Zusammenfassung, Einleitung und das Beispiel mit n = 4000): die Faustregel n ≥ 5p reicht für die klassische Standardfehlerformel nicht. Candès und Sur: The phase transition for the existence of the MLE in high-dimensional logistic regression (arXiv 1804.09753, 2020):
+  Schwelle p/n = 1/2 für Merkmale ohne Zusammenhang mit dem Ausgang, wenn Ja und Nein gleich wahrscheinlich sind (Abschn. 1.3, dort als Ergebnis von Cover; Wortlaut gelesen).
+- MacKay: *Information Theory, Inference, and Learning Algorithms*, Kap. 40.3: Herleitung der Zählformel (Cover 1965, hier zitiert nach MacKay); die Demo beweist sie nicht, sondern rechnet sie für kleine Fälle durch Aufzählung nach. Wortlaut gelesen.
 - ISLR2 (James, Witten, Hastie, Tibshirani): Konvention p ohne Achsenabschnitt.
 
 Keine Neuheitsaussage: nichts hier ist wissenschaftlich neu.
@@ -160,13 +161,13 @@ Keine Neuheitsaussage: nichts hier ist wissenschaftlich neu.
 ## Ehrliche Grenzen
 
 - **Ein Vehikel, eine Schwelle, ein Modell:** Container-Strom mit erfundenen Parametern, Standgeld ab 7 Tagen, sieben Spalten ohne Kunden. Andere Schwellen oder Modelle ändern die Häufigkeiten; die Zahlen gelten für diesen Generator und diese Zufalls-Seeds.
-- **Die „gängige Abbruchregel“ ist ein Nachbau aus dem Gedächtnis** (Kappung |η| ≤ 30, Abbruch nach |ΔD| / (|D| + 0,1) < 1e-8, höchstens 25 Schritte); gegen eine bestimmte Software nicht geprüft. Die scikit-learn-Werte gelten für Version 1.9.1 und Windows.
-- **Zuwachsregel:** „Zuwachs 1/kleinstes |x|“ gilt für die symmetrischen sechs Punkte und beim Skalieren; allgemein erhöht jeder Newton-Schritt den Abstand der Stützpunkte um 1, wenn es so viele Stützpunkte wie Parameter gibt (eigene Herleitung, am asymmetrischen Beispiel nachgerechnet);
+- **Die „gängige Abbruchregel“ ist ein Nachbau:** Abbruch nach |ΔD| / (|D| + 0,1) < 1e-8 und höchstens 25 Schritte wie die Voreinstellungen in der Dokumentation zu R's `glm.control`, dazu eine Kappung |η| ≤ 30 als Wahl dieses Nachbaus; gegen keine Software geprüft. Die scikit-learn-Werte gelten für Version 1.9.1 und Windows.
+- **Zuwachsregel:** „Zuwachs 1/kleinstes |x|“ gilt für die symmetrischen sechs Punkte und beim Skalieren; nach vielen Schritten (asymptotisch) erhöht jeder Newton-Schritt den Abstand s_i x_i'β der Stützpunkte um 1, wenn es so viele Stützpunkte wie Parameter gibt (eigene Herleitung, am asymmetrischen Beispiel nachgerechnet); die ersten Schritte weichen ab (bei den sechs Punkten ist der erste Zuwachs 6/7);
   bei mehr Stützpunkten als Parametern nicht gemessen.
-- **Quasi-Trennung bei Gleichständen:** der IRLS kann bei getrennten Daten „konvergiert“ melden (frühere Messung: bei 50 von 1565 getrennten Datensätzen mit einem Merkmal fiel der Schritt unter 1e-9); hier nicht wiederholt, und welche Software wie oft „konvergiert“ meldet, ist nicht gemessen (die einzige Messung an Software ist die scikit-learn-Zeile in den Befunden).
+- **Abbruch ist keine Konvergenz:** bei getrennten Daten hält die Deviance-Regel an (Befunde oben), obwohl kein Schätzer existiert; welche Software wie oft „konvergiert“ meldet, ist nicht gemessen (die einzige Messung an Software ist die scikit-learn-Zeile in den Befunden).
 - **Firth** nur als Newton mit Schrittweitenhalbierung; keine profilierten Intervalle, keine Cauchy-Priors, keine Posterior-Mittel: „Firth gegen Prior“ bleibt offen. **Ridge** nur mit zwei festen Stärken, keine Wahl der Stärke. **Streichen** nur als „Spalte mit dem größten |β| beim Abbruch“.
 - **Faustregel:** Container-Merkmale mit Gauß-Rauschmerkmalen, nicht die Anordnung der Quelle; die Zahlen sind schwächer als dort.
-- **Cover-Formel:** für kleine Fälle durch Aufzählung gleich der Formel, nicht allgemein bewiesen; der Anteil gilt für Merkmale ohne Zusammenhang mit dem Ausgang, im Container-Strom kommt die Trennung aus Zellen mit kleiner Standgeld-Rate.
+- **Cover-Formel:** für kleine Fälle durch Aufzählung gleich der Formel (die Demo beweist sie nicht); als Wahrscheinlichkeit gilt der Anteil für Ausgänge ohne Zusammenhang mit den Merkmalen, bei denen Ja und Nein gleich wahrscheinlich sind. Im Container-Strom haben die getrennten Stichproben meist eine Nullzelle (Tabelle oben); bei n = 100 und Standardstreuung ist es vor allem Umschlag, die Art mit der kleinsten Standgeld-Rate. Eine Ursache ist damit nicht gemessen.
 - **Zeitgrenze:** die Messungen zu Häufigkeit, Hilfe und Faustregel sind vorgerechnet; die Regler „Stichproben“ und „Rauschmerkmale“ wählen nur unter den vorgerechneten Werten.
 
 ## Verifikation

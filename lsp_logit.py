@@ -140,7 +140,7 @@ def abbruch_schritt(pfad, dev, regel: str):
 
 def irls_gekappt(X, y, maxit: int = C.GAENGIG_MAX_SCHRITTE, eps: float = C.DEV_RULE_EPS):
     """Nachbau einer gängigen Programmregel: Wahrscheinlichkeiten aus |η| ≤ 30 gekappt, Abbruch nach |ΔD| / (|D| + 0,1) < eps, höchstens maxit Schritte.
-    Aus dem Gedächtnis nachgebaut, nicht gegen eine bestimmte Software geprüft. Rückgabe (β, Schritte, regulär abgebrochen)."""
+    eps = 1e-8 und 25 Schritte sind die Voreinstellungen aus der Dokumentation zu R's glm.control; die Kappung ist eine Wahl dieses Nachbaus, gegen keine Software geprüft. Rückgabe (β, Schritte, regulär abgebrochen)."""
     p = X.shape[1]
     b = np.zeros(p)
 

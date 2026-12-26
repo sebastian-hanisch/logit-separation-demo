@@ -85,7 +85,7 @@ PRESETS = {
 }
 PRESET_HELP = {
     "Von Hand (Zollhalt, 9 Container)": "Voreinstellung: neun Container, Standgeld nach Zollhalt; IRLS gleich Newton, sechs Schritte bis zum Grenzwert.",
-    "Trennung (6 Punkte)": "Sechs Punkte, die der Wert des Merkmals vollständig trennt: der Koeffizient wächst mit jedem Schritt um 1.",
+    "Trennung (6 Punkte)": "Sechs Punkte, die der Wert des Merkmals vollständig trennt: der Koeffizient wächst mit jedem Schritt weiter, nach den ersten Schritten um rund 1 je Schritt.",
     "Quasi-Trennung (8 Punkte)": "Acht Punkte, zwei davon beim Merkmalswert 0 mit verschiedenem Ausgang: nur quasi getrennt, die einfache Zulässigkeitsprüfung sieht es nicht.",
     "Container n = 100": "Wie oft trennt eine Stichprobe aus 100 Containern? Vorgerechnete Zählung und eine frisch gezogene Stichprobe.",
     "Container n = 1000": "Dieselbe Frage bei 1000 Containern (Standardstreuung): in den vorgerechneten Stichproben keine getrennte.",

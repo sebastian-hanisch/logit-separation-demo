@@ -229,8 +229,8 @@ with st.expander("Was ein Programm daraus macht (Messung dieser README, nicht vo
     st.markdown(
         "scikit-learn 1.9.1 (`LogisticRegression`, `penalty=None`, lbfgs) auf die sechs Punkte, Windows: β₁ = 8,35 bei `max_iter` 100 und `tol` 1e-4, 17,36 bei 1000 und 1e-8, 27,06 bei 100000 und 1e-12; "
         "**keine Konvergenzwarnung** (aufgefangen wurde nur eine Warnung zum veralteten Argument `penalty`). Die Koeffizientenregel (Änderung unter 1e-8) greift im Pfad der App von 200 Schritten nie. "
-        "Das gilt für diese Version, diese Einstellungen und diese Punkte; welche andere Software wie oft keinen Fehler meldet, ist nicht gemessen, und die Regel mit Kappung |η| ≤ 30 ist hier aus dem Gedächtnis nachgebaut "
-        "(Experiment „Was hilft?“), nicht gegen R oder eine andere Software geprüft."
+        "Das gilt für diese Version, diese Einstellungen und diese Punkte; welche andere Software wie oft keinen Fehler meldet, ist nicht gemessen. Die Regel mit Kappung |η| ≤ 30 im Experiment „Was hilft?“ ist ein Nachbau: "
+        "Abbruchschranke 1e-8 und höchstens 25 Schritte wie die in der Dokumentation zu `glm.control` genannten Voreinstellungen von R, die Kappung ist eine Wahl dieses Nachbaus; gegen keine Software geprüft."
     )
 
 st.markdown("---")
@@ -259,7 +259,7 @@ st.plotly_chart(
 )
 raten = _raten()
 st.caption(
-    "Band: Wilson-Intervall (95 %) für den Anteil bei der Zahl der Stichproben. Gestrichelt: ohne jeden Zusammenhang zwischen Merkmalen und Ausgang trennen n Punkte in allgemeiner Lage mit 7 Spalten nur bis n = 14 mit Wahrscheinlichkeit von mindestens 1/2 "
+    "Band: Wilson-Intervall (95 %) für den Anteil bei der Zahl der Stichproben. Gestrichelt: ohne jeden Zusammenhang zwischen Merkmalen und Ausgang (Ja und Nein je mit Wahrscheinlichkeit 1/2) trennen n Punkte in allgemeiner Lage mit 7 Spalten nur bis n = 14 mit Wahrscheinlichkeit von mindestens 1/2 "
     "(Cover-Formel; bei n = 2p genau 1/2). Im Container-Vehikel " + (f"hatten bei diesem n und dieser Streuung {z3['nullzelle']} von {z3['getrennt']} getrennten Stichproben eine Nullzelle" if z3["getrennt"] else "gab es bei diesem n und dieser Streuung keine getrennte Stichprobe") + "; das passt zu Zellen mit sehr kleiner Standgeld-Rate, bei n = 100 und Standardstreuung vor allem Umschlag (Zählung je Gruppe in der README; "
     f"wahre Rate im Mittel Umschlag {ev.pct(raten['Umschlag'])}, Import {ev.pct(raten['Import'])}, Export {ev.pct(raten['Export'])}, Leer {ev.pct(raten['Leer'])}; Testmenge mit 100 000 Containern), ist aber eine Deutung, keine gemessene Ursache."
 )
@@ -289,7 +289,7 @@ st.markdown("---")
 st.subheader("🔬 Experiment: Was hilft bei getrennten Stichproben?")
 st.caption(
     "**Vorgerechnet:** je n bis zu 150 getrennte Stichproben (Standardstreuung); Mehrverlust = mittlerer Log-Verlust gegen die wahre Wahrscheinlichkeit auf 100 000 Testcontainern minus die Entropie der wahren Wahrscheinlichkeiten (nat). "
-    "Verfahren: ML mit der gängigen Abbruchregel (Kappung |η| ≤ 30, aus dem Gedächtnis nachgebaut), ML mit 25 stabilen Schritten, Firth, Ridge mit zwei festen Stärken (Spalten standardisiert), Streichen der Spalte mit dem größten |β| beim Abbruch."
+    "Verfahren: ML mit der gängigen Abbruchregel (Nachbau mit Kappung |η| ≤ 30, Abbruchschranke 1e-8 und höchstens 25 Schritte; gegen keine Software geprüft), ML mit 25 stabilen Schritten, Firth, Ridge mit zwei festen Stärken (Spalten standardisiert), Streichen der Spalte mit dem größten |β| beim Abbruch."
 )
 h1, h2, h3 = st.columns(3)
 n4 = h1.radio("Container je Stichprobe", C.E4_N, key="e4_n", horizontal=True)
@@ -448,7 +448,8 @@ ein Optimum größer als 0 (Schwelle 1e-9) heißt Trennung. Die Zulässigkeitspr
 
 $$\frac{2 \sum_{k=0}^{p-1} \binom{n-1}{k}}{2^n}.$$
 
-Für $n = p$ ist er 1, für $n = 2p$ genau $1/2$; hier durch Aufzählung für kleine Fälle nachgerechnet, nicht allgemein bewiesen.
+Für $n = p$ ist er 1, für $n = 2p$ genau $1/2$ (Cover 1965, zitiert nach MacKay, Kap. 40.3; hier für kleine Fälle durch Aufzählung nachgerechnet). Als Wahrscheinlichkeit der Trennung gilt er,
+wenn jeder Ausgang unabhängig von den Merkmalen mit Wahrscheinlichkeit $1/2$ Ja oder Nein ist.
 
 **Firth.** Modifizierte Score-Gleichung (Jeffreys-Strafe $\tfrac12 \log |X'WX|$ beim kanonischen Link)
 
@@ -464,7 +465,7 @@ die gängige Regel (Nachbau) rechnet höchstens 25 Schritte.
 **Mehrverlust.** Gegen die wahre Wahrscheinlichkeit $\pi_i = \Phi((\mu_i - \ln 7)/s_i)$ des Stroms: der Mittelwert über Testcontainer von $-[\pi \ln \hat p + (1 - \pi)\ln(1 - \hat p)]$ minus die Entropie der $\pi_i$.
 
 **Literatur** (nur so zitiert, wie gelesen): Hastie, Tibshirani, Friedman, *The Elements of Statistical Learning*, Abschn. 4.4.1 (IRLS, Newton; Wortlaut gelesen). Kosmidis und Firth, Abschn. 1 (Begriffe der Trennung,
-Hinweis auf Wald-Tests; Albert und Anderson 1984 nur über diese Quelle). Sur und Candès 2019 sowie Candès und Sur 2020 (Faustregel, Schwelle bei Merkmalen ohne Zusammenhang; Wortlaut gelesen). Firth 1993 und Cover 1965 nur über Zweitquellen.
+Hinweis auf Wald-Tests; Albert und Anderson 1984 nur über diese Quelle). Sur und Candès 2019 (Faustregel) sowie Candès und Sur 2020, Abschn. 1.3 (Schwelle bei Ausgängen ohne Zusammenhang, Ja und Nein gleich wahrscheinlich). MacKay, Kap. 40.3 (Zählformel). Albert und Anderson 1984 und Firth 1993 zitiert nach Kosmidis und Firth, Cover 1965 nach MacKay.
         """
     )
 
